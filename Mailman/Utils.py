@@ -2035,7 +2035,10 @@ def banned_ip(ip):
         return False
     if have_ipaddress:
         try:
-            uip = str(ip, encoding='us-ascii', errors='replace')
+            if isinstance(ip, (bytes, bytearray, memoryview)):
+                uip = str(ip, encoding='us-ascii', errors='replace')
+            else:
+                uip = str(ip).encode('us-ascii', errors='replace').decode('us-ascii')
             ptr = ipaddress.ip_address(uip).reverse_pointer
         except ValueError:
             return False
