@@ -66,6 +66,13 @@ INSTALL_PROGRAM=$(INSTALL) -m $(EXEMODE)
 
 all: $(SCRIPTS:%=$(BUILDDIR)/%)
 
+# Targets live under BUILDDIR so this is not circular when srcdir is `.`.
+# Use config.status so configure substitutions are applied the same way as
+# during the initial configure run.
+$(BUILDDIR)/%: $(srcdir)/% ../config.status
+	cd .. && ./config.status --file=build/bin/$*:bin/$*
+	@chmod +x $@
+
 install: all
 	for f in $(SCRIPTS); \
 	do \
@@ -75,6 +82,7 @@ install: all
 finish:
 
 clean:
+	-rm -f $(SCRIPTS:%=$(BUILDDIR)/%)
 
 distclean:
 	-rm Makefile

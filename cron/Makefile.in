@@ -58,6 +58,13 @@ FILEMODE=	644
 
 all: $(PROGRAMS:%=$(BUILDDIR)/%)
 
+# Targets live under BUILDDIR so this is not circular when srcdir is `.`.
+# Use config.status so configure substitutions are applied the same way as
+# during the initial configure run.
+$(BUILDDIR)/%: $(srcdir)/% ../config.status
+	cd .. && ./config.status --file=build/cron/$*:cron/$*
+	@chmod +x $@
+
 install: all
 	for f in $(FILES); \
 	do \
@@ -71,6 +78,7 @@ install: all
 finish:
 
 clean:
+	-rm -f $(PROGRAMS:%=$(BUILDDIR)/%)
 
 distclean:
 	-rm Makefile crontab.in
